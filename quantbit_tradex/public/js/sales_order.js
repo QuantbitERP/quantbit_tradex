@@ -10,8 +10,8 @@
 
     function showStockBalance(frm) {
         const company = frm.doc.company;
-        const postingDate =
-            frm.doc.transaction_date || frappe.datetime.get_today();
+        const postingDate = frappe.datetime.get_today();
+        console.log("postingDate", postingDate);
 
         if (!company) {
             frappe.msgprint("Please select a Company.");
@@ -106,8 +106,7 @@
             // Do not display results if company or date changed.
             if (
                 frm.doc.company !== company ||
-                (frm.doc.transaction_date ||
-                    frappe.datetime.get_today()) !== postingDate
+                (frappe.datetime.get_today()) !== postingDate
             ) {
                 dialog.hide();
                 return;
