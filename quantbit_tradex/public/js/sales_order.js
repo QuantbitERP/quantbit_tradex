@@ -121,7 +121,7 @@
                 if (item.error) {
                     rowsHtml = `
                         <tr>
-                            <td colspan="2"
+                            <td colspan="4"
                                 style="padding:8px;color:#b91c1c">
                                 Unable to load stock for
                                 ${frappe.utils.escape_html(item.item_code)}.
@@ -132,7 +132,7 @@
                 } else if (!item.warehouses.length) {
                     rowsHtml = `
                         <tr>
-                            <td colspan="2"
+                            <td colspan="4"
                                 class="text-muted"
                                 style="padding:8px">
                                 No positive warehouse balance found.
@@ -152,23 +152,26 @@
 
                         rowsHtml += `
                             <tr style="${rowStyle}">
-                                <td style="padding:8px 10px;
+                                <td style="padding:6px 8px;
                                     word-break:break-word;
                                     border-bottom:1px solid var(--border-color)">
                                     ${frappe.utils.escape_html(
                                         warehouse.warehouse
                                     )}
                                 </td>
-                                <td style="padding:8px 10px;text-align:right;
+                                <td style="padding:6px 8px;text-align:right;
+                                    white-space:nowrap;
                                     border-bottom:1px solid var(--border-color)">
                                     ${format_number(flt(warehouse.balance_qty), null, 2)}
                                 </td>
-                                <td style="padding:8px 10px;text-align:right;
+                                <td style="padding:6px 8px;text-align:right;
+                                    white-space:nowrap;
                                     border-bottom:1px solid var(--border-color)">
                                     ${format_number(flt(warehouse.pick_qty), null, 2)}
                                 </td>
-                                <td style="padding:8px 10px;
+                                <td style="padding:6px 8px;
                                     text-align:right;font-weight:600;
+                                    white-space:nowrap;
                                     border-bottom:1px solid var(--border-color)">
                                     ${format_number(availableQty, null, 2)}
                                 </td>
@@ -179,7 +182,7 @@
 
                 cards.push(`
                     <div style="border:1px solid var(--border-color);
-                        border-radius:6px;overflow:hidden;margin:0">
+                        border-radius:6px;overflow:hidden;min-width:0">
                         <div style="padding:8px 10px;
                             background:var(--control-bg);font-weight:600;
                             word-break:break-word">
@@ -191,41 +194,23 @@
                             </span>
                         </div>
 
-                        <table class="table table-sm"
-                            style="width:100%;margin:0;font-size:12px">
-                            <thead>
-                                <tr>
-                                    <th style="padding:8px 10px">Warehouse</th>
-                                    <th style="padding:8px 10px;text-align:right">Balance</th>
-                                    <th style="padding:8px 10px;text-align:right">Open Pick</th>
-                                    <th style="padding:8px 10px;text-align:right">Available</th>
-                                </tr>
-                            </thead>
-                            <tbody>${rowsHtml}</tbody>
-                        </table>
+                        <div style="overflow-x:auto">
+                            <table class="table table-sm"
+                                style="width:100%;margin:0;font-size:12px">
+                                <thead>
+                                    <tr>
+                                        <th style="padding:6px 8px">Warehouse</th>
+                                        <th style="padding:6px 8px;text-align:right;white-space:nowrap">Balance</th>
+                                        <th style="padding:6px 8px;text-align:right;white-space:nowrap">Open Pick</th>
+                                        <th style="padding:6px 8px;text-align:right;white-space:nowrap">Available</th>
+                                    </tr>
+                                </thead>
+                                <tbody>${rowsHtml}</tbody>
+                            </table>
+                        </div>
                     </div>
                 `);
             });
-
-            // CHANGED: 5 items per table row (1|2|3|4|5, then 6|7|...).
-            const perRow = 5;
-            let tableRows = "";
-
-            for (let i = 0; i < cards.length; i += perRow) {
-                let cells = "";
-
-                for (let j = 0; j < perRow; j++) {
-                    const card = cards[i + j];
-                    cells += `
-                        <td style="width:20%;vertical-align:top;
-                            padding:0;border:0">
-                            ${card || ""}
-                        </td>
-                    `;
-                }
-
-                tableRows += `<tr>${cells}</tr>`;
-            }
 
             wrapper.html(`
                 <div>
@@ -233,12 +218,12 @@
                         Stock as of
                         ${frappe.utils.escape_html(postingDate)}
                     </p>
-                    <table style="width:100%;table-layout:fixed;
-                        border-collapse:separate;border-spacing:10px;
-                        margin:0 -10px">
-                        <tbody>${tableRows}</tbody>
-                    </table>
-                    <div class="text-muted" style="font-size:11px;padding:5px 0">
+                    <div style="display:grid;
+                        grid-template-columns:repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+                        gap:12px;align-items:start">
+                        ${cards.join("")}
+                    </div>
+                    <div class="text-muted" style="font-size:11px;padding:8px 0 0">
                         <span style="color:#856404">Yellow:</span>
                         Stock is less than required quantity.
                         &nbsp;
